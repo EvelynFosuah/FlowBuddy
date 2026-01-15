@@ -1,0 +1,963 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FlowBuddy — High-Fi Prototype</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --panel:#121a33;
+      --panel2:#0f1730;
+      --text:#e8ecff;
+      --muted:#aeb7e6;
+      --line:rgba(255,255,255,.10);
+      --accent:#7aa2ff;
+      --accent2:#8cffc8;
+      --danger:#ff6b6b;
+      --shadow: 0 18px 40px rgba(0,0,0,.35);
+      --radius: 18px;
+      --radius2: 14px;
+      --pad: 16px;
+      --pad2: 12px;
+      --max: 980px;
+      --tap: 44px;
+      font-synthesis-weight: none;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: radial-gradient(900px 700px at 15% 10%, rgba(122,162,255,.18), transparent 60%),
+                  radial-gradient(800px 600px at 85% 15%, rgba(140,255,200,.12), transparent 55%),
+                  radial-gradient(900px 700px at 60% 90%, rgba(122,162,255,.10), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      font: 15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif;
+      letter-spacing:.2px;
+    }
+    a{color:inherit}
+    .wrap{
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 22px 16px 28px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      user-select:none;
+    }
+    .logo{
+      width:38px;height:38px;border-radius:12px;
+      background: linear-gradient(145deg, rgba(122,162,255,.9), rgba(140,255,200,.75));
+      box-shadow: 0 10px 22px rgba(0,0,0,.30);
+      position:relative;
+      overflow:hidden;
+    }
+    .logo:after{
+      content:"";
+      position:absolute; inset:-30% -40%;
+      background: radial-gradient(circle at 35% 35%, rgba(255,255,255,.55), transparent 45%);
+      transform: rotate(12deg);
+    }
+    .brand h1{
+      font-size: 18px;
+      margin:0;
+      font-weight: 750;
+    }
+    .brand small{display:block;color:var(--muted);margin-top:1px;font-weight:520}
+
+    .top-actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .btn{
+      min-height: var(--tap);
+      padding: 10px 14px;
+      border-radius: 14px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color:var(--text);
+      cursor:pointer;
+      font-weight: 650;
+      letter-spacing:.2px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      transition: transform .06s ease, background .15s ease, border-color .15s ease;
+      user-select:none;
+    }
+    .btn:hover{background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.16)}
+    .btn:active{transform: translateY(1px)}
+    .btn.primary{
+      background: linear-gradient(145deg, rgba(122,162,255,.95), rgba(122,162,255,.62));
+      border-color: rgba(122,162,255,.75);
+      color: #0b1020;
+    }
+    .btn.soft{
+      background: rgba(122,162,255,.10);
+      border-color: rgba(122,162,255,.25);
+    }
+    .btn.good{
+      background: rgba(140,255,200,.10);
+      border-color: rgba(140,255,200,.22);
+    }
+    .btn.danger{
+      background: rgba(255,107,107,.10);
+      border-color: rgba(255,107,107,.22);
+    }
+    .btn.icon{
+      width: var(--tap);
+      padding: 0;
+    }
+    .pill{
+      padding: 6px 10px;
+      border-radius: 999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color: var(--muted);
+      font-weight: 650;
+      font-size: 12px;
+      white-space:nowrap;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.25fr .75fr;
+      gap:14px;
+    }
+    @media (max-width: 860px){
+      .grid{grid-template-columns: 1fr}
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+    .card h2{
+      margin:0 0 8px;
+      font-size: 15px;
+      font-weight: 780;
+      letter-spacing:.2px;
+    }
+    .muted{color:var(--muted)}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .seg{
+      display:flex;
+      background: rgba(0,0,0,.22);
+      border:1px solid var(--line);
+      border-radius: 16px;
+      padding: 6px;
+      gap:6px;
+    }
+    .seg button{
+      min-height: 38px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border:1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor:pointer;
+      font-weight: 720;
+      transition: background .15s ease, color .15s ease, border-color .15s ease;
+    }
+    .seg button[aria-pressed="true"]{
+      background: rgba(122,162,255,.20);
+      color: var(--text);
+      border-color: rgba(122,162,255,.30);
+    }
+
+    .task-card{
+      margin-top: 12px;
+      background: rgba(0,0,0,.22);
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .task-title{
+      font-size: 16px;
+      font-weight: 800;
+      margin:0;
+    }
+    .task-meta{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .meta{
+      font-size: 12px;
+      color: var(--muted);
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 650;
+    }
+    .meta.accent{
+      border-color: rgba(122,162,255,.30);
+      background: rgba(122,162,255,.12);
+      color: #dbe6ff;
+    }
+    .meta.good{
+      border-color: rgba(140,255,200,.22);
+      background: rgba(140,255,200,.10);
+      color: #d8ffe9;
+    }
+    .actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top: 6px;
+    }
+
+    .list{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      margin-top:10px;
+    }
+    .item{
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      border-radius: var(--radius2);
+      padding: 12px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .item strong{display:block}
+    .item small{color:var(--muted)}
+    .item .right{display:flex; gap:8px; align-items:center}
+    .kpi{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+      margin-top:10px;
+    }
+    .kpi .box{
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      border-radius: var(--radius2);
+      padding: 12px;
+    }
+    .kpi .num{font-size: 20px; font-weight: 850; margin:0}
+    .kpi .lbl{color:var(--muted); font-weight:650; margin-top:2px}
+
+    /* Modal */
+    .modal-backdrop{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.55);
+      display:none;
+      align-items:flex-end;
+      justify-content:center;
+      padding: 18px;
+      z-index:50;
+    }
+    .modal-backdrop.show{display:flex}
+    .modal{
+      width:min(720px, 100%);
+      background: linear-gradient(180deg, rgba(18,26,51,.98), rgba(15,23,48,.96));
+      border:1px solid rgba(255,255,255,.12);
+      border-radius: 22px;
+      box-shadow: 0 26px 70px rgba(0,0,0,.55);
+      overflow:hidden;
+      transform: translateY(8px);
+      animation: up .16s ease-out forwards;
+    }
+    @keyframes up{to{transform:translateY(0)}}
+    .modal header{
+      padding: 14px 16px;
+      border-bottom: 1px solid tolerance;
+      border-bottom-color: rgba(255,255,255,.10);
+    }
+    .modal h3{margin:0; font-size: 15px; font-weight: 820}
+    .modal .body{padding: 14px 16px}
+    .modal .footer{
+      padding: 12px 16px;
+      border-top: 1px solid rgba(255,255,255,.10);
+      display:flex;
+      justify-content:flex-end;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    label{display:block; font-weight:700; margin: 10px 0 6px}
+    input, select{
+      width:100%;
+      min-height: var(--tap);
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.20);
+      color: var(--text);
+      padding: 10px 12px;
+      outline:none;
+    }
+    input::placeholder{color: rgba(174,183,230,.65)}
+    .two{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    @media (max-width: 520px){ .two{grid-template-columns:1fr} }
+
+    .toast{
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      background: rgba(18,26,51,.95);
+      border:1px solid rgba(255,255,255,.14);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 14px;
+      box-shadow: 0 14px 40px rgba(0,0,0,.45);
+      display:none;
+      z-index: 80;
+      max-width: min(520px, calc(100% - 26px));
+    }
+    .toast.show{display:block}
+    .toast small{color:var(--muted)}
+
+    /* Focus view */
+    .focus{
+      display:none;
+    }
+    .focus.show{display:block}
+    .main.hide{display:none}
+    .timer{
+      margin-top: 10px;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      border-radius: var(--radius);
+      padding: 16px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .time{
+      font-size: 42px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      margin:0;
+    }
+    .bar{
+      height: 10px;
+      background: rgba(255,255,255,.08);
+      border-radius: 999px;
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,.10);
+    }
+    .bar > div{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, rgba(122,162,255,.95), rgba(140,255,200,.75));
+    }
+    .hint{color:var(--muted); font-weight:650}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>FlowBuddy</h1>
+          <small>Pick a small next step — stay calm, keep moving.</small>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="btn soft" id="btnAdd">＋ Add Task</button>
+        <button class="btn" id="btnProgress">Progress</button>
+      </div>
+    </header>
+
+    <!-- MAIN APP -->
+    <div class="main" id="main">
+      <div class="grid">
+        <!-- Left: Home -->
+        <section class="card">
+          <div class="row">
+            <div>
+              <h2>What should I do now?</h2>
+              <div class="muted">Choose the time you have. We’ll suggest one task that fits.</div>
+            </div>
+            <span class="pill" id="pillSummary">0 tasks • 0 done</span>
+          </div>
+
+          <div style="margin-top:12px" class="row">
+            <div class="muted" style="font-weight:700">Time available</div>
+            <div class="seg" role="group" aria-label="Time available">
+              <button class="segBtn" data-min="15" aria-pressed="true">15 min</button>
+              <button class="segBtn" data-min="30" aria-pressed="false">30 min</button>
+              <button class="segBtn" data-min="60" aria-pressed="false">60 min</button>
+            </div>
+          </div>
+
+          <div class="task-card" id="taskCard" aria-live="polite">
+            <p class="task-title" id="taskTitle">No tasks yet</p>
+            <div class="muted" id="taskStep">Add a task to get a suggestion.</div>
+            <div class="task-meta" id="taskMeta" style="display:none">
+              <span class="meta accent" id="metaEffort">Effort: —</span>
+              <span class="meta" id="metaDue">Due: —</span>
+              <span class="meta good" id="metaFit">Fits: —</span>
+            </div>
+
+            <div class="actions">
+              <button class="btn primary" id="btnStart" disabled>Start Task</button>
+              <button class="btn good" id="btnRemind" disabled>Remind Me</button>
+              <button class="btn" id="btnSkip" disabled>Suggest another</button>
+            </div>
+          </div>
+
+          <div class="kpi">
+            <div class="box">
+              <p class="num" id="kpiToday">0</p>
+              <div class="lbl">Tasks completed</div>
+            </div>
+            <div class="box">
+              <p class="num" id="kpiFocus">0 min</p>
+              <div class="lbl">Focus time</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right: Task list (light, not overwhelming) -->
+        <aside class="card">
+          <div class="row">
+            <h2 style="margin:0">Your tasks</h2>
+            <span class="pill" id="pillDevice">Prototype</span>
+          </div>
+          <div class="muted" style="margin-top:6px">
+            This list is optional support. FlowBuddy still recommends one “next task” on the left.
+          </div>
+
+          <div class="list" id="taskList"></div>
+          <div class="muted" id="emptyHint" style="margin-top:10px">
+            Add 2–3 tasks for a realistic test.
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- FOCUS VIEW -->
+    <div class="focus" id="focus">
+      <section class="card">
+        <div class="row">
+          <div>
+            <h2 style="margin:0">Focus mode</h2>
+            <div class="muted" id="focusTaskName">—</div>
+          </div>
+          <button class="btn" id="btnExitFocus">Back</button>
+        </div>
+
+        <div class="timer">
+          <div class="hint" id="focusHint">Stay with one step. You can pause anytime.</div>
+          <p class="time" id="timeLeft">00:00</p>
+          <div class="bar" aria-label="Timer progress">
+            <div id="barFill"></div>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="btnPause">Pause</button>
+            <button class="btn good" id="btnDone">Mark Done</button>
+            <button class="btn danger" id="btnEnd">End Session</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- MODALS -->
+  <div class="modal-backdrop" id="modalAdd">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+      <header class="row">
+        <h3 id="addTitle">Add a task</h3>
+        <button class="btn icon" id="closeAdd" aria-label="Close">✕</button>
+      </header>
+      <div class="body">
+        <label for="inName">Task name</label>
+        <input id="inName" placeholder="e.g., Write FlowBuddy report outline" />
+
+        <div class="two">
+          <div>
+            <label for="inDue">Deadline</label>
+            <input id="inDue" type="date" />
+          </div>
+          <div>
+            <label for="inEffort">Estimated effort</label>
+            <select id="inEffort">
+              <option value="Small">Small (≈15 min)</option>
+              <option value="Medium">Medium (≈30 min)</option>
+              <option value="Large">Large (≈60 min)</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="inStep">Next small step</label>
+        <input id="inStep" placeholder="e.g., Draft headings + bullet points" />
+      </div>
+      <div class="footer">
+        <button class="btn" id="cancelAdd">Cancel</button>
+        <button class="btn primary" id="saveAdd">Save Task</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalRemind">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="remTitle">
+      <header class="row">
+        <h3 id="remTitle">Set a gentle reminder</h3>
+        <button class="btn icon" id="closeRem" aria-label="Close">✕</button>
+      </header>
+      <div class="body">
+        <label for="inWhen">When should we remind you?</label>
+        <select id="inWhen">
+          <option value="Later today">Later today</option>
+          <option value="Tomorrow">Tomorrow</option>
+          <option value="In 2 days">In 2 days</option>
+        </select>
+
+        <label for="inTone">Reminder tone</label>
+        <select id="inTone">
+          <option value="Gentle">Gentle</option>
+          <option value="Standard">Standard</option>
+        </select>
+
+        <div class="muted" style="margin-top:10px">
+          Preview:
+          <div style="margin-top:6px; padding:10px 12px; border-radius:14px; border:1px solid var(--line); background: rgba(0,0,0,.18);" id="remPreview">
+            —
+          </div>
+        </div>
+      </div>
+      <div class="footer">
+        <button class="btn" id="cancelRem">Cancel</button>
+        <button class="btn primary" id="saveRem">Set Reminder</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalProg">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="progTitle">
+      <header class="row">
+        <h3 id="progTitle">Progress</h3>
+        <button class="btn icon" id="closeProg" aria-label="Close">✕</button>
+      </header>
+      <div class="body">
+        <div class="muted">Non-punitive progress: no red overdue flags, just evidence of movement.</div>
+        <div class="kpi" style="margin-top:12px">
+          <div class="box">
+            <p class="num" id="progDone">0</p>
+            <div class="lbl">Completed</div>
+          </div>
+          <div class="box">
+            <p class="num" id="progActive">0</p>
+            <div class="lbl">Active tasks</div>
+          </div>
+        </div>
+        <div style="margin-top:12px; border:1px solid var(--line); background: rgba(0,0,0,.18); border-radius: var(--radius2); padding:12px;">
+          <div class="muted" id="progMsg">—</div>
+        </div>
+      </div>
+      <div class="footer">
+        <button class="btn primary" id="okProg">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // ---------- State ----------
+    const state = {
+      timeMin: 15,
+      tasks: [],
+      suggestedIndex: -1,
+      completed: 0,
+      focusMinutes: 0,
+      focus: { running:false, paused:false, totalSec:0, leftSec:0, tick:null, activeTaskId:null }
+    };
+
+    // Seed a couple tasks (remove if you want empty start)
+    state.tasks.push(
+      { id: crypto.randomUUID(), name:"CS HCI report", step:"Write the high-fi section bullets", due: daysFromNow(3), effort:"Medium", done:false, reminded:null },
+      { id: crypto.randomUUID(), name:"Math homework", step:"Solve 3 questions (Q1–Q3)", due: daysFromNow(2), effort:"Small", done:false, reminded:null },
+      { id: crypto.randomUUID(), name:"Study: Networks", step:"Review OSI layers flashcards", due: daysFromNow(5), effort:"Large", done:false, reminded:null }
+    );
+
+    // ---------- Helpers ----------
+    function daysFromNow(n){
+      const d = new Date();
+      d.setDate(d.getDate() + n);
+      return d.toISOString().slice(0,10);
+    }
+    function effortToMin(e){
+      if(e === "Small") return 15;
+      if(e === "Medium") return 30;
+      return 60;
+    }
+    function formatDue(iso){
+      if(!iso) return "No deadline";
+      const d = new Date(iso + "T00:00:00");
+      const now = new Date();
+      const ms = d - new Date(now.toISOString().slice(0,10) + "T00:00:00");
+      const days = Math.round(ms / (1000*60*60*24));
+      if(days === 0) return "Due today";
+      if(days === 1) return "Due in 1 day";
+      if(days > 1) return `Due in ${days} days`;
+      return `Past due by ${Math.abs(days)} days`;
+    }
+    function toast(msg, sub=""){
+      const t = document.getElementById("toast");
+      t.innerHTML = `<div style="font-weight:750">${escapeHtml(msg)}</div>${sub?`<small>${escapeHtml(sub)}</small>`:""}`;
+      t.classList.add("show");
+      clearTimeout(toast._id);
+      toast._id = setTimeout(()=>t.classList.remove("show"), 2200);
+    }
+    function escapeHtml(s){
+      return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+    function pickSuggestion(){
+      const candidates = state.tasks
+        .map((t, idx)=>({t, idx}))
+        .filter(x=>!x.t.done);
+
+      if(candidates.length === 0){
+        state.suggestedIndex = -1;
+        render();
+        return;
+      }
+
+      // Simple scoring: fits time + closer due date + smaller effort slight bonus
+      const now = new Date();
+      const score = (t)=>{
+        const due = t.due ? new Date(t.due + "T00:00:00") : new Date(now.getTime() + 1000*60*60*24*30);
+        const days = Math.max(0, Math.round((due - new Date(now.toISOString().slice(0,10) + "T00:00:00"))/(1000*60*60*24)));
+        const effortMin = effortToMin(t.effort);
+        const fit = effortMin <= state.timeMin ? 1 : 0;
+        const dueWeight = 1/(days+1);
+        const effortWeight = 1/(effortMin/15);
+        return (fit*2.2) + (dueWeight*1.6) + (effortWeight*0.6);
+      };
+
+      candidates.sort((a,b)=> score(b.t) - score(a.t));
+      state.suggestedIndex = candidates[0].idx;
+      render();
+    }
+
+    // ---------- Render ----------
+    const el = {
+      pillSummary: document.getElementById("pillSummary"),
+      taskTitle: document.getElementById("taskTitle"),
+      taskStep: document.getElementById("taskStep"),
+      metaWrap: document.getElementById("taskMeta"),
+      metaEffort: document.getElementById("metaEffort"),
+      metaDue: document.getElementById("metaDue"),
+      metaFit: document.getElementById("metaFit"),
+      btnStart: document.getElementById("btnStart"),
+      btnRemind: document.getElementById("btnRemind"),
+      btnSkip: document.getElementById("btnSkip"),
+      taskList: document.getElementById("taskList"),
+      emptyHint: document.getElementById("emptyHint"),
+      kpiToday: document.getElementById("kpiToday"),
+      kpiFocus: document.getElementById("kpiFocus"),
+      focusView: document.getElementById("focus"),
+      mainView: document.getElementById("main"),
+      focusTaskName: document.getElementById("focusTaskName"),
+      timeLeft: document.getElementById("timeLeft"),
+      barFill: document.getElementById("barFill"),
+      progDone: document.getElementById("progDone"),
+      progActive: document.getElementById("progActive"),
+      progMsg: document.getElementById("progMsg")
+    };
+
+    function render(){
+      const active = state.tasks.filter(t=>!t.done).length;
+      el.pillSummary.textContent = `${state.tasks.length} tasks • ${state.completed} done`;
+
+      // KPIs
+      el.kpiToday.textContent = String(state.completed);
+      el.kpiFocus.textContent = `${state.focusMinutes} min`;
+
+      // Suggested task
+      const idx = state.suggestedIndex;
+      const t = idx >= 0 ? state.tasks[idx] : null;
+
+      if(!t){
+        el.taskTitle.textContent = "No tasks yet";
+        el.taskStep.textContent = "Add a task to get a suggestion.";
+        el.metaWrap.style.display = "none";
+        el.btnStart.disabled = true;
+        el.btnRemind.disabled = true;
+        el.btnSkip.disabled = true;
+      } else {
+        el.taskTitle.textContent = t.name;
+        el.taskStep.textContent = t.step || "Take a small next step.";
+        el.metaWrap.style.display = "flex";
+        el.metaEffort.textContent = `Effort: ${t.effort}`;
+        el.metaDue.textContent = formatDue(t.due);
+        const fits = effortToMin(t.effort) <= state.timeMin;
+        el.metaFit.textContent = fits ? `Fits: ${state.timeMin} min` : `Might exceed ${state.timeMin} min`;
+        el.btnStart.disabled = false;
+        el.btnRemind.disabled = false;
+        el.btnSkip.disabled = false;
+      }
+
+      // Task list
+      el.taskList.innerHTML = "";
+      if(state.tasks.length === 0){
+        el.emptyHint.style.display = "block";
+      } else {
+        el.emptyHint.style.display = "none";
+      }
+
+      state.tasks.forEach((task, i)=>{
+        const div = document.createElement("div");
+        div.className = "item";
+        const dueText = formatDue(task.due);
+        const isSug = (i === state.suggestedIndex) && !task.done;
+        div.innerHTML = `
+          <div>
+            <strong>${escapeHtml(task.name)} ${task.done ? "✅" : (isSug ? "• Suggested" : "")}</strong>
+            <small>${escapeHtml(task.step || "—")} • ${escapeHtml(task.effort)} • ${escapeHtml(dueText)}</small>
+          </div>
+          <div class="right">
+            ${task.done ? "" : `<button class="btn icon" title="Mark done" aria-label="Mark done">✓</button>`}
+          </div>
+        `;
+        const btn = div.querySelector("button");
+        if(btn){
+          btn.addEventListener("click", ()=>{
+            task.done = true;
+            state.completed += 1;
+            toast("Marked done", task.name);
+            if(i === state.suggestedIndex) state.suggestedIndex = -1;
+            pickSuggestion();
+          });
+        }
+        el.taskList.appendChild(div);
+      });
+
+      // Progress modal values (if opened)
+      el.progDone.textContent = String(state.completed);
+      el.progActive.textContent = String(active);
+      el.progMsg.textContent =
+        state.completed === 0
+          ? "Start small: completing just one task builds momentum."
+          : `Nice — you completed ${state.completed} task${state.completed===1?"":"s"}. Keep it gentle and consistent.`;
+    }
+
+    // ---------- Time selector ----------
+    document.querySelectorAll(".segBtn").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        document.querySelectorAll(".segBtn").forEach(b=>b.setAttribute("aria-pressed","false"));
+        btn.setAttribute("aria-pressed","true");
+        state.timeMin = Number(btn.dataset.min);
+        pickSuggestion();
+      });
+    });
+
+    // ---------- Main actions ----------
+    document.getElementById("btnSkip").addEventListener("click", ()=>{
+      // Suggest next best candidate by cycling
+      const notDone = state.tasks.map((t, i)=>({t,i})).filter(x=>!x.t.done);
+      if(notDone.length <= 1){ toast("No other tasks", "Add more tasks to compare."); return; }
+      const cur = state.suggestedIndex;
+      const idxs = notDone.map(x=>x.i);
+      const pos = Math.max(0, idxs.indexOf(cur));
+      state.suggestedIndex = idxs[(pos+1)%idxs.length];
+      render();
+      toast("New suggestion", state.tasks[state.suggestedIndex].name);
+    });
+
+    document.getElementById("btnStart").addEventListener("click", ()=>{
+      const idx = state.suggestedIndex;
+      if(idx < 0) return;
+      const task = state.tasks[idx];
+      startFocus(task);
+    });
+
+    document.getElementById("btnRemind").addEventListener("click", ()=>{
+      openModal("modalRemind");
+      updateReminderPreview();
+    });
+
+    // ---------- Focus mode ----------
+    function startFocus(task){
+      state.focus.activeTaskId = task.id;
+      state.focus.totalSec = state.timeMin * 60;
+      state.focus.leftSec = state.focus.totalSec;
+      state.focus.running = true;
+      state.focus.paused = false;
+
+      el.focusTaskName.textContent = `${task.name} — ${task.step || "small next step"}`;
+      el.mainView.classList.add("hide");
+      el.focusView.classList.add("show");
+
+      tick();
+      clearInterval(state.focus.tick);
+      state.focus.tick = setInterval(tick, 1000);
+      toast("Focus started", `${state.timeMin} minutes`);
+    }
+
+    function stopFocus(resetUI=true){
+      clearInterval(state.focus.tick);
+      state.focus.tick = null;
+      state.focus.running = false;
+      state.focus.paused = false;
+      state.focus.activeTaskId = null;
+
+      if(resetUI){
+        el.focusView.classList.remove("show");
+        el.mainView.classList.remove("hide");
+      }
+      render();
+    }
+
+    function tick(){
+      if(!state.focus.running || state.focus.paused) return;
+      state.focus.leftSec = Math.max(0, state.focus.leftSec - 1);
+      const done = state.focus.totalSec - state.focus.leftSec;
+      const pct = state.focus.totalSec ? (done / state.focus.totalSec) * 100 : 0;
+      el.barFill.style.width = `${pct}%`;
+
+      const m = Math.floor(state.focus.leftSec / 60);
+      const s = state.focus.leftSec % 60;
+      el.timeLeft.textContent = `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+
+      if(state.focus.leftSec === 0){
+        // count focus minutes
+        state.focusMinutes += state.timeMin;
+        toast("Time’s up", "Mark done or take a short break.");
+        state.focus.paused = true;
+        document.getElementById("btnPause").textContent = "Resume";
+      }
+    }
+
+    document.getElementById("btnPause").addEventListener("click", (e)=>{
+      if(!state.focus.running) return;
+      state.focus.paused = !state.focus.paused;
+      e.target.textContent = state.focus.paused ? "Resume" : "Pause";
+    });
+
+    document.getElementById("btnEnd").addEventListener("click", ()=>{
+      state.focusMinutes += Math.floor((state.focus.totalSec - state.focus.leftSec)/60);
+      toast("Session ended", "Small progress still counts.");
+      stopFocus(true);
+    });
+
+    document.getElementById("btnDone").addEventListener("click", ()=>{
+      const id = state.focus.activeTaskId;
+      const task = state.tasks.find(t=>t.id===id);
+      if(task && !task.done){
+        task.done = true;
+        state.completed += 1;
+      }
+      state.focusMinutes += Math.floor((state.focus.totalSec - state.focus.leftSec)/60);
+      toast("Nice work", task ? task.name : "Task");
+      stopFocus(true);
+      pickSuggestion();
+    });
+
+    document.getElementById("btnExitFocus").addEventListener("click", ()=>{
+      // Keep timer running if not paused? For prototype simplicity, we end session.
+      toast("Back to home", "Focus session paused/ended.");
+      stopFocus(true);
+    });
+
+    // ---------- Modals ----------
+    function openModal(id){ document.getElementById(id).classList.add("show"); }
+    function closeModal(id){ document.getElementById(id).classList.remove("show"); }
+
+    // Add Task modal
+    document.getElementById("btnAdd").addEventListener("click", ()=> openModal("modalAdd"));
+    document.getElementById("closeAdd").addEventListener("click", ()=> closeModal("modalAdd"));
+    document.getElementById("cancelAdd").addEventListener("click", ()=> closeModal("modalAdd"));
+
+    document.getElementById("saveAdd").addEventListener("click", ()=>{
+      const name = document.getElementById("inName").value.trim();
+      const due = document.getElementById("inDue").value || null;
+      const effort = document.getElementById("inEffort").value;
+      const step = document.getElementById("inStep").value.trim();
+
+      if(!name){
+        toast("Task name needed", "Just a short label is fine.");
+        return;
+      }
+      state.tasks.push({ id: crypto.randomUUID(), name, due, effort, step, done:false, reminded:null });
+      document.getElementById("inName").value = "";
+      document.getElementById("inDue").value = "";
+      document.getElementById("inStep").value = "";
+      closeModal("modalAdd");
+      toast("Task added", name);
+      pickSuggestion();
+    });
+
+    // Reminder modal
+    const inWhen = document.getElementById("inWhen");
+    const inTone = document.getElementById("inTone");
+    function updateReminderPreview(){
+      const idx = state.suggestedIndex;
+      const t = idx>=0 ? state.tasks[idx] : null;
+      const when = inWhen.value;
+      const tone = inTone.value;
+      const base = tone === "Gentle"
+        ? "Quick nudge: whenever you're ready"
+        : "Reminder: set aside a moment";
+      const msg = t
+        ? `${base} — continue "${t.name}" (${when}).`
+        : `${base} (${when}).`;
+      document.getElementById("remPreview").textContent = msg;
+    }
+    inWhen.addEventListener("change", updateReminderPreview);
+    inTone.addEventListener("change", updateReminderPreview);
+
+    document.getElementById("closeRem").addEventListener("click", ()=> closeModal("modalRemind"));
+    document.getElementById("cancelRem").addEventListener("click", ()=> closeModal("modalRemind"));
+
+    document.getElementById("saveRem").addEventListener("click", ()=>{
+      const idx = state.suggestedIndex;
+      if(idx < 0){ closeModal("modalRemind"); return; }
+      const t = state.tasks[idx];
+      t.reminded = { when: inWhen.value, tone: inTone.value };
+      closeModal("modalRemind");
+      toast("Reminder set", `${t.reminded.when} • ${t.reminded.tone}`);
+    });
+
+    // Progress modal
+    document.getElementById("btnProgress").addEventListener("click", ()=> openModal("modalProg"));
+    document.getElementById("closeProg").addEventListener("click", ()=> closeModal("modalProg"));
+    document.getElementById("okProg").addEventListener("click", ()=> closeModal("modalProg"));
+
+    // Close on backdrop click
+    document.querySelectorAll(".modal-backdrop").forEach(b=>{
+      b.addEventListener("click", (e)=>{
+        if(e.target === b) b.classList.remove("show");
+      });
+    });
+
+    // ---------- Init ----------
+    pickSuggestion();
+    render();
+  </script>
+</body>
+</html>
